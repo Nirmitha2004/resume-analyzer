@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Analysis Report — ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="page-header">
+        <p class="page-eyebrow">// report_id: {{ report.id }}</p>
+        <h1 class="page-title">Analysis report</h1>
+        <p class="page-subtitle">{{ resume.original_filename }} · uploaded {{ resume.upload_date.strftime('%b %d, %Y') }}</p>
+    </div>
+
+    <div class="score-panel">
+        <div class="score-dial">
+            <p class="score-dial-label">ATS Score</p>
+            {% set score = report.ats_score|float %}
+            <p class="score-dial-value mono {{ 'score-good' if score >= 75 else ('score-mid' if score >= 50 else 'score-low') }}">
+                {{ "%.0f"|format(score) }}<span class="score-max">/100</span>
+            </p>
+            <div class="score-bar-track">
+                <div class="score-bar-fill" style="width: {{ score }}%; background: {{ 'var(--signal)' if score >= 75 else ('var(--warn)' if score >= 50 else 'var(--danger)') }};"></div>
+            </div>
+            <span class="score-band {{ 'score-band-good' if score >= 75 else ('score-band-mid' if score >= 50 else 'score-band-low') }}">
+                {% if score >= 75 %}STRONG MATCH{% elif score >= 50 %}NEEDS WORK{% else %}WEAK MATCH{% endif %}
+            </span>
+
+            <div class="sub-scores">
+                <div class="sub-score-row">
+                    <span class="sub-score-name">Skills</span>
+                    <div class="sub-score-track"><div class="sub-score-fill" style="width: {{ report.skills_score }}%;"></div></div>
+                    <span class="sub-score-num mono">{{ "%.0f"|format(report.skills_score|float) }}</span>
+                </div>
+                <div class="sub-score-row">
+                    <span class="sub-score-name">Formatting</span>
+                    <div class="sub-score-track"><div class="sub-score-fill" style="width: {{ report.formatting_score }}%;"></div></div>
+                    <span class="sub-score-num mono">{{ "%.0f"|format(report.formatting_score|float) }}</span>
+                </div>
+                <div class="sub-score-row">
+                    <span class="sub-score-name">Content</span>
+                    <div class="sub-score-track"><div class="sub-score-fill" style="width: {{ report.content_score }}%;"></div></div>
+                    <span class="sub-score-num mono">{{ "%.0f"|format(report.content_score|float) }}</span>
+                </div>
+            </div>
+
+            <button class="btn btn-outline btn-block btn-sm" id="reanalyzeBtn" data-resume-id="{{ resume.id }}" style="margin-top:20px;">
+                Re-run analysis
+            </button>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0; font-size:16px;">Detected skills <span class="mono" style="color:var(--slate); font-weight:500; font-size:13px;">({{ report.detected_skills|length }})</span></h3>
+            {% if report.detected_skills %}
+                <div class="tag-list">
+                    {% for skill in report.detected_skills %}
+                        <span class="tag tag-signal">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color:var(--slate); font-size:14px;">No recognizable skills were detected. Add a dedicated Skills section.</p>
+            {% endif %}
+
+            <hr class="section-divider">
+
+            <h3 style="margin-top:0; font-size:16px;">Recommended skills to add</h3>
+            <p style="color:var(--slate); font-size:13.5px; margin-top:-8px; margin-bottom:14px;">Based on the categories already present in your resume.</p>
+            {% if report.missing_skills %}
+                <div class="tag-list">
+                    {% for skill in report.missing_skills %}
+                        <span class="tag tag-warn">+ {{ skill }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color:var(--slate); font-size:14px;">Great coverage — no obvious gaps found!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="feedback-grid">
+        <div class="card">
+            <h3 class="feedback-col-title strengths">✓ Strengths</h3>
+            {% for item in report.strengths %}
+                <div class="feedback-item"><span class="feedback-icon" style="color:var(--signal-dim);">●</span> {{ item }}</div>
+            {% else %}
+                <p style="color:var(--slate); font-size:14px;">No notable strengths identified yet.</p>
+            {% endfor %}
+        </div>
+        <div class="card">
+            <h3 class="feedback-col-title weaknesses">⚠ Weaknesses</h3>
+            {% for item in report.weaknesses %}
+                <div class="feedback-item"><span class="feedback-icon" style="color:var(--danger);">●</span> {{ item }}</div>
+            {% else %}
+                <p style="color:var(--slate); font-size:14px;">No notable weaknesses identified — nice work!</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 24px;">
+        <h3 style="margin-top:0; font-size:16px;">Section checklist</h3>
+        <div class="card-grid" style="margin-top: 16px;">
+            {% for section, found in report.section_summary.items() %}
+                <div style="display:flex; align-items:center; gap:10px; padding: 10px 14px; background: var(--paper-dim); border-radius: 8px;">
+                    <span style="color: {{ 'var(--signal-dim)' if found else 'var(--danger)' }}; font-weight:700;">{{ '✓' if found else '✗' }}</span>
+                    <span style="font-size:13.5px; font-weight:500;">{{ section.replace('_', ' ')|title }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="margin-top: 32px; display:flex; gap:12px;">
+        <a href="{{ url_for('job_match.match') }}" class="btn btn-primary">Compare to a job description</a>
+        <a href="{{ url_for('resume.history') }}" class="btn btn-outline">View all reports</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('reanalyzeBtn').addEventListener('click', function () {
+    const btn = this;
+    const resumeId = btn.getAttribute('data-resume-id');
+    btn.disabled = true;
+    btn.textContent = 'Re-analyzing...';
+
+    fetch('/api/reanalyze/' + resumeId, { method: 'POST' })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            if (data.redirect) {
+                window.location.href = data.redirect;
+            } else {
+                btn.disabled = false;
+                btn.textContent = 'Re-run analysis';
+                alert(data.error || 'Something went wrong.');
+            }
+        })
+        .catch(function () {
+            btn.disabled = false;
+            btn.textContent = 'Re-run analysis';
+            alert('Network error. Please try again.');
+        });
+});
+</script>
+{% endblock %}

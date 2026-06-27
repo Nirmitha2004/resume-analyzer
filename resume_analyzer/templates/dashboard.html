@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="page-header">
+        <p class="page-eyebrow">// user: {{ user.full_name }}</p>
+        <h1 class="page-title">Welcome back, {{ user.full_name.split(' ')[0] }}</h1>
+        <p class="page-subtitle">Here's a snapshot of your resume performance.</p>
+    </div>
+
+    <div class="card-grid" style="margin-bottom: 32px;">
+        <div class="stat-card">
+            <p class="stat-label">Total resumes</p>
+            <p class="stat-value">{{ total_resumes }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Latest ATS score</p>
+            <p class="stat-value" style="color: {{ 'var(--signal-dim)' if latest_score and latest_score >= 75 else ('#92400E' if latest_score and latest_score >= 50 else 'var(--danger)') }};">
+                {{ "%.0f"|format(latest_score) if latest_score is not none else '—' }}
+            </p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Average ATS score</p>
+            <p class="stat-value">{{ "%.0f"|format(average_score) if average_score is not none else '—' }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Reports generated</p>
+            <p class="stat-value">{{ reports|length }}</p>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 32px;">
+        <h3 style="margin-top:0; font-size: 16px;">ATS score trend</h3>
+        {% if trend_scores|length > 1 %}
+            <canvas id="trendChart" height="90"></canvas>
+        {% else %}
+            <p style="color:var(--slate); font-size:14px;">Upload and analyze more resumes to see your score trend over time.</p>
+        {% endif %}
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 24px;" class="dashboard-cols">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 style="margin:0; font-size:16px;">Recent uploads</h3>
+                <a href="{{ url_for('resume.history') }}" class="btn btn-ghost btn-sm">View all</a>
+            </div>
+            {% if resumes %}
+                {% for resume in resumes %}
+                <a href="{{ url_for('resume.view_report', resume_id=resume.id) }}" style="display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--paper-dim); text-decoration:none;">
+                    <span style="font-size:14px; color:var(--slate-dark); font-weight:500;">{{ resume.original_filename }}</span>
+                    <span style="font-size:12.5px; color:var(--slate);">{{ resume.upload_date.strftime('%b %d') }}</span>
+                </a>
+                {% endfor %}
+            {% else %}
+                <p style="color:var(--slate); font-size:14px;">No resumes uploaded yet.</p>
+                <a href="{{ url_for('resume.upload') }}" class="btn btn-primary btn-sm">Upload now</a>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 style="margin:0; font-size:16px;">Recent analysis reports</h3>
+            </div>
+            {% if reports %}
+                {% for report in reports %}
+                <a href="{{ url_for('resume.view_report', resume_id=report.resume_id) }}" style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--paper-dim); text-decoration:none;">
+                    <span style="font-size:14px; color:var(--slate-dark); font-weight:500;">{{ report.original_filename }}</span>
+                    <span class="tag {{ 'tag-signal' if report.ats_score >= 75 else ('tag-warn' if report.ats_score >= 50 else 'tag-danger') }}">{{ "%.0f"|format(report.ats_score|float) }}</span>
+                </a>
+                {% endfor %}
+            {% else %}
+                <p style="color:var(--slate); font-size:14px;">No reports yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if trend_scores|length > 1 %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const ctx = document.getElementById('trendChart').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ trend_labels|tojson }},
+        datasets: [{
+            label: 'ATS Score',
+            data: {{ trend_scores|tojson }},
+            borderColor: '#2DD4BF',
+            backgroundColor: 'rgba(45, 212, 191, 0.12)',
+            borderWidth: 2,
+            pointBackgroundColor: '#2DD4BF',
+            pointRadius: 4,
+            tension: 0.3,
+            fill: true,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { min: 0, max: 100, grid: { color: '#EDE9DD' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

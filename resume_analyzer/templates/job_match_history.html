@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Job Match History — ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="page-header">
+        <p class="page-eyebrow">// records: {{ matches|length }}</p>
+        <h1 class="page-title">Job match history</h1>
+        <p class="page-subtitle">All job descriptions you've compared your resumes against.</p>
+    </div>
+
+    {% if matches %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Job title</th>
+                    <th>Resume</th>
+                    <th>Match %</th>
+                    <th>Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in matches %}
+                <tr>
+                    <td>{{ m.job_title or '—' }}</td>
+                    <td>{{ m.original_filename }}</td>
+                    <td class="mono">{{ "%.0f"|format(m.match_percentage|float) }}%</td>
+                    <td>{{ m.created_at.strftime('%b %d, %Y') }}</td>
+                    <td><a href="{{ url_for('job_match.view_match', match_id=m.id) }}" class="btn btn-ghost btn-sm">View →</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="card empty-state">
+            <div class="empty-state-icon">🧩</div>
+            <h3 class="empty-state-title">No matches yet</h3>
+            <p class="empty-state-text">Run your first job description comparison.</p>
+            <a href="{{ url_for('job_match.match') }}" class="btn btn-primary">Run a match</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

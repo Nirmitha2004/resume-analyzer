@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Profile — ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+    <div class="page-header">
+        <p class="page-eyebrow">// account settings</p>
+        <h1 class="page-title">Your profile</h1>
+        <p class="page-subtitle">Manage your account details and password.</p>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+        <h3 style="margin-top:0; font-size:16px;">Profile details</h3>
+        <form method="POST" action="{{ url_for('dashboard.profile') }}">
+            <input type="hidden" name="action" value="update_profile">
+
+            <div class="form-group">
+                <label class="form-label on-paper" for="full_name">Full name</label>
+                <input type="text" id="full_name" name="full_name" class="form-control on-paper" value="{{ user.full_name }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label on-paper">Email address</label>
+                <input type="email" class="form-control on-paper" value="{{ user.email }}" disabled style="opacity:0.6;">
+                <p class="form-hint">Email cannot be changed.</p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label on-paper" for="phone">Phone number</label>
+                <input type="tel" id="phone" name="phone" class="form-control on-paper" value="{{ user.phone or '' }}">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save changes</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0; font-size:16px;">Change password</h3>
+        <form id="passwordChangeForm" method="POST" action="{{ url_for('dashboard.profile') }}">
+            <input type="hidden" name="action" value="change_password">
+
+            <div class="form-group">
+                <label class="form-label on-paper" for="current_password">Current password</label>
+                <input type="password" id="current_password" name="current_password" class="form-control on-paper" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label on-paper" for="new_password">New password</label>
+                    <input type="password" id="new_password" name="new_password" class="form-control on-paper" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label on-paper" for="confirm_new_password">Confirm new password</label>
+                    <input type="password" id="confirm_new_password" name="confirm_new_password" class="form-control on-paper" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Update password</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

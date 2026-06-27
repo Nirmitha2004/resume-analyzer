@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Create Account — ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-card-header">
+            <div class="auth-card-icon mono">{ }</div>
+            <h1 class="auth-card-title">Create your account</h1>
+            <p class="auth-card-subtitle">Start getting AI-powered feedback on your resume.</p>
+        </div>
+
+        <form id="registerForm" method="POST" action="{{ url_for('auth.register') }}" novalidate>
+            <div class="form-group">
+                <label class="form-label on-paper" for="full_name">Full name</label>
+                <input
+                    type="text" id="full_name" name="full_name" class="form-control on-paper"
+                    placeholder="Jane Doe" value="{{ form.get('full_name', '') }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label on-paper" for="email">Email address</label>
+                <input
+                    type="email" id="email" name="email" class="form-control on-paper"
+                    placeholder="jane@example.com" value="{{ form.get('email', '') }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label on-paper" for="phone">Phone number <span style="color:var(--slate); font-weight:400;">(optional)</span></label>
+                <input
+                    type="tel" id="phone" name="phone" class="form-control on-paper"
+                    placeholder="+1 555 123 4567" value="{{ form.get('phone', '') }}">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label on-paper" for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control on-paper" placeholder="At least 8 characters" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label on-paper" for="confirm_password">Confirm password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control on-paper" placeholder="Re-enter password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create account</button>
+        </form>
+
+        <p class="auth-footer-link">
+            Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

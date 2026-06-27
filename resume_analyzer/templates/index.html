@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}ResumeIQ — AI Resume Analyzer & ATS Score Checker{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="hero-eyebrow">// ats_score: pending</p>
+        <h1 class="hero-title">Know exactly why<br>your resume gets <em>rejected</em>.</h1>
+        <p class="hero-subtitle">
+            Upload your resume and get an instant ATS compatibility score, a breakdown
+            of detected skills, and a clear list of what to fix — before a recruiter
+            ever sees it.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Analyze my resume</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline">Log in</a>
+        </div>
+        <div class="hero-stats">
+            <div>
+                <div class="hero-stat-num mono">0–100</div>
+                <div class="hero-stat-label">ATS score range</div>
+            </div>
+            <div>
+                <div class="hero-stat-num mono">70+</div>
+                <div class="hero-stat-label">skills tracked</div>
+            </div>
+            <div>
+                <div class="hero-stat-num mono">&lt;10s</div>
+                <div class="hero-stat-label">to analyze</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="scan-panel">
+        <div class="scan-doc">
+            <div class="scan-doc-line title"></div>
+            <div class="scan-doc-line w-80"></div>
+            <div class="scan-doc-line w-60"></div>
+            <div class="scan-doc-line w-90"></div>
+            <div class="scan-doc-line w-40"></div>
+            <div class="scan-doc-line w-50"></div>
+            <div class="scan-doc-line w-80"></div>
+            <div class="scan-sweep"></div>
+        </div>
+        <div class="scan-readout">
+            <span class="scan-readout-label">ats_score.calculate()</span>
+            <span class="scan-readout-value">87</span>
+        </div>
+    </div>
+</section>
+
+<section class="page" style="padding-top:0;">
+    <div class="card-grid">
+        <div class="card-dark">
+            <h3 style="color:var(--paper); margin-top:0;">📄 Extract &amp; Parse</h3>
+            <p style="color:var(--slate); font-size:14px; line-height:1.6;">
+                We pull clean text straight out of your PDF, the same way an ATS does —
+                so you see exactly what a machine reads, not what you see on screen.
+            </p>
+        </div>
+        <div class="card-dark">
+            <h3 style="color:var(--paper); margin-top:0;">🎯 Score &amp; Diagnose</h3>
+            <p style="color:var(--slate); font-size:14px; line-height:1.6;">
+                Get a 0–100 ATS score broken into skills, formatting, and content
+                sub-scores, with specific strengths and weaknesses called out.
+            </p>
+        </div>
+        <div class="card-dark">
+            <h3 style="color:var(--paper); margin-top:0;">🧩 Match Job Descriptions</h3>
+            <p style="color:var(--slate); font-size:14px; line-height:1.6;">
+                Paste any job description to see your match percentage and the exact
+                keywords missing from your resume.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

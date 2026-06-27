@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Job Description Match — ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+    <div class="page-header">
+        <p class="page-eyebrow">// compare.match()</p>
+        <h1 class="page-title">Match against a job</h1>
+        <p class="page-subtitle">Paste a job description to see how well one of your resumes matches it.</p>
+    </div>
+
+    {% if resumes %}
+    <form id="jobMatchForm" method="POST" action="{{ url_for('job_match.match') }}">
+        <div class="form-group">
+            <label class="form-label" for="resume_id">Resume to compare</label>
+            <select id="resume_id" name="resume_id" class="form-control" required>
+                <option value="" disabled selected>Select a resume...</option>
+                {% for resume in resumes %}
+                    <option value="{{ resume.id }}">{{ resume.original_filename }} ({{ resume.upload_date.strftime('%b %d') }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="job_title">Job title <span style="color:var(--slate); font-weight:400;">(optional)</span></label>
+            <input type="text" id="job_title" name="job_title" class="form-control" placeholder="e.g. Senior Backend Engineer">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="job_description">Job description</label>
+            <textarea id="job_description" name="job_description" class="form-control" placeholder="Paste the full job description here..." required></textarea>
+            <p class="form-hint" id="jdCharCount">0 characters</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Calculate match</button>
+    </form>
+    {% else %}
+        <div class="card empty-state">
+            <div class="empty-state-icon">📄</div>
+            <h3 class="empty-state-title">Upload a resume first</h3>
+            <p class="empty-state-text">You need at least one uploaded resume before you can run a job match.</p>
+            <a href="{{ url_for('resume.upload') }}" class="btn btn-primary">Upload a resume</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

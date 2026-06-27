@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Match Result — ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="page">
+    <div class="page-header">
+        <p class="page-eyebrow">// match_id: {{ match.id }}</p>
+        <h1 class="page-title">{{ match.job_title or 'Job match result' }}</h1>
+        <p class="page-subtitle">Compared on {{ match.created_at.strftime('%b %d, %Y · %I:%M %p') }}</p>
+    </div>
+
+    {% set pct = match.match_percentage|float %}
+    <div class="card" style="display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
+        <div class="match-ring" style="background: {{ 'var(--signal-bg)' if pct >= 70 else ('var(--warn-bg)' if pct >= 40 else 'var(--danger-bg)') }}; color: {{ 'var(--signal-dim)' if pct >= 70 else ('#92400E' if pct >= 40 else 'var(--danger)') }};">
+            {{ "%.0f"|format(pct) }}%
+        </div>
+        <div>
+            <h3 style="margin: 0 0 6px;">
+                {% if pct >= 70 %}Strong match{% elif pct >= 40 %}Partial match{% else %}Weak match{% endif %}
+            </h3>
+            <p style="color:var(--slate); font-size:14px; margin:0; max-width: 480px;">
+                {% if pct >= 70 %}
+                    Your resume aligns well with this job description. Review the few missing keywords below for a final polish.
+                {% elif pct >= 40 %}
+                    There's a moderate overlap. Adding the missing keywords below — where genuinely true of your experience — could meaningfully improve your match.
+                {% else %}
+                    This resume doesn't strongly reflect this job description yet. Consider tailoring it with the missing keywords below.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="feedback-grid">
+        <div class="card">
+            <h3 class="feedback-col-title strengths">✓ Matched keywords ({{ match.matched_keywords|length }})</h3>
+            <div class="keyword-pill-grid">
+                {% for kw in match.matched_keywords %}
+                    <span class="tag tag-signal">{{ kw }}</span>
+                {% else %}
+                    <p style="color:var(--slate); font-size:14px;">No keyword matches found.</p>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card">
+            <h3 class="feedback-col-title weaknesses">⚠ Missing keywords ({{ match.missing_keywords|length }})</h3>
+            <div class="keyword-pill-grid">
+                {% for kw in match.missing_keywords %}
+                    <span class="tag tag-danger">{{ kw }}</span>
+                {% else %}
+                    <p style="color:var(--slate); font-size:14px;">No major gaps found — nice work!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 24px;">
+        <h3 style="margin-top:0; font-size:15px;">Job description</h3>
+        <p style="color:var(--slate); font-size:13.5px; white-space:pre-wrap; line-height:1.6; max-height:240px; overflow-y:auto;">{{ match.job_description }}</p>
+    </div>
+
+    <div style="margin-top: 32px; display:flex; gap:12px;">
+        <a href="{{ url_for('job_match.match') }}" class="btn btn-primary">Run another match</a>
+        <a href="{{ url_for('job_match.history') }}" class="btn btn-outline">View match history</a>
+    </div>
+</div>
+{% endblock %}

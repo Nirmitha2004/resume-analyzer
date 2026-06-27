@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Upload Resume — ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+    <div class="page-header">
+        <p class="page-eyebrow">// step 1 of 1</p>
+        <h1 class="page-title">Upload your resume</h1>
+        <p class="page-subtitle">PDF only, up to 5 MB. We'll extract the text and run a full ATS analysis right away.</p>
+    </div>
+
+    <form id="uploadForm" method="POST" action="{{ url_for('resume.upload') }}" enctype="multipart/form-data">
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload resume PDF">
+            <div class="dropzone-icon">📄</div>
+            <p class="dropzone-title">Drop your resume here, or click to browse</p>
+            <p class="dropzone-hint">PDF format only · Max 5 MB</p>
+            <p class="dropzone-filename mono" id="dropzoneFilename"></p>
+        </div>
+        <input type="file" id="resume_file" name="resume_file" accept=".pdf,application/pdf" style="display:none;">
+
+        <button type="submit" class="btn btn-primary btn-block" id="uploadSubmitBtn" style="margin-top: 24px;">
+            Upload &amp; Analyze
+        </button>
+    </form>
+
+    <div class="card-dark" style="margin-top: 32px;">
+        <h3 style="color:var(--paper); margin-top:0; font-size: 15px;">What we check</h3>
+        <ul style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+            <li style="color:var(--slate); font-size:13.5px; display:flex; gap:8px;"><span style="color:var(--signal);">✓</span> Technical &amp; soft skills coverage</li>
+            <li style="color:var(--slate); font-size:13.5px; display:flex; gap:8px;"><span style="color:var(--signal);">✓</span> Standard section headers (Summary, Experience, Education...)</li>
+            <li style="color:var(--slate); font-size:13.5px; display:flex; gap:8px;"><span style="color:var(--signal);">✓</span> Contact info, LinkedIn &amp; GitHub links</li>
+            <li style="color:var(--slate); font-size:13.5px; display:flex; gap:8px;"><span style="color:var(--signal);">✓</span> Resume length and quantified achievements</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
