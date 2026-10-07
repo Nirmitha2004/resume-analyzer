@@ -28,6 +28,7 @@ def init_db(app):
             user=app.config["MYSQL_USER"],
             password=app.config["MYSQL_PASSWORD"],
             database=app.config["MYSQL_DATABASE"],
+            ssl_ca="ca.pem",
             autocommit=False,
         )
         logger.info("MySQL connection pool initialized successfully.")
